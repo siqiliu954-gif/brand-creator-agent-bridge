@@ -1,0 +1,376 @@
+{
+  "name": "Brand Creator Agent Bridge - Read Plan Draft (Skeleton)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brand-creator-agent-bridge",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        120
+      ],
+      "webhookId": "a1000000-0000-4000-8000-000000000101"
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = $input.first().json;\nconst body = (first.body && typeof first.body === 'object' && !Array.isArray(first.body)) ? first.body : first;\nconst requestId = typeof body.requestId === 'string' && body.requestId.trim() ? body.requestId.trim() : '';\nconst tool = typeof body.tool === 'string' ? body.tool : '';\nconst allowedTools = ['screen_creators', 'plan_invite_batch', 'draft_negotiation'];\nconst allowedParams = {\n  screen_creators: ['platform', 'region', 'language', 'skinTone', 'followerMin', 'followerMax', 'avgViewsMin', 'avgViewsMax', 'gender', 'mode', 'aiQuery'],\n  plan_invite_batch: ['projectId', 'creatorIds'],\n  draft_negotiation: ['threadId', 'intent', 'targetPrice', 'tone']\n};\nconst params = body.params;\nlet errorCode = '';\nif (!requestId) errorCode = 'MISSING_REQUEST_ID';\nelse if (!allowedTools.includes(tool)) errorCode = 'TOOL_NOT_ALLOWED';\nelse if (!params || typeof params !== 'object' || Array.isArray(params)) errorCode = 'INVALID_PARAMS';\nelse {\n  const unknown = Object.keys(params).filter(k => !allowedParams[tool].includes(k));\n  if (unknown.length) errorCode = 'FORBIDDEN_OR_UNKNOWN_PARAMETER';\n}\nif (errorCode) {\n  return [{json: {valid: false, errorCode, requestId: requestId || 'missing', safeMessage: 'Request failed the controlled tool whitelist; the platform was not called.'}}];\n}\nconst requestKey = typeof body.requestKey === 'string' && body.requestKey ? body.requestKey : 'rk_' + requestId;\nreturn [{json: {valid: true, requestId, requestKey, tool, params, retryCount: 0, maxRetryAttempts: 2}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Validate Envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -680,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000903",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "IF - Valid Envelope",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://platform-gateway.invalid/agent/v1/tools/{{ $json.tool }}",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.requestKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.params) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Call Platform Gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -200,
+        120
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "SKELETON ONLY: replace .invalid host and attach a platform-managed OAuth credential. Never embed a secret in this workflow.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst data = (raw && raw.body && typeof raw.body === 'object' && !Array.isArray(raw.body)) ? raw.body : raw;\nconst allowedCategories = ['可推进', '需补信息', '需人确认', '越权拒绝', '成本受限'];\nconst hasFields = data && typeof data === 'object' && typeof data.category === 'string' && allowedCategories.includes(data.category) && typeof data.confidence === 'number' && Array.isArray(data.blockers) && data.recommended_next_action && typeof data.recommended_next_action === 'object' && Array.isArray(data.evidence);\nif (!hasFields) {\n  return [{json: {category: '需人确认', confidence: 0.2, blockers: [{code: 'UNRECOGNIZED_GATEWAY_RESPONSE', message: '网关响应不符合 AgentOutput 契约，已隔离。'}], recommended_next_action: {action: 'escalate_to_human', description: '请人工核查网关响应；不重发、不写入。', requires_human_confirmation: true}, evidence: [{source: 'tool_result', ref: 'agent_gateway:response', field: 'shape', observation: 'gateway response did not match required AgentOutput fields'}]}}];\n}\nreturn [{json: {category: data.category, confidence: data.confidence, blockers: data.blockers, recommended_next_action: data.recommended_next_action, evidence: data.evidence}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Normalize Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json || {};\nconst err = raw.error || raw;\nlet status = Number(err.httpCode || err.statusCode || (err.response && err.response.status) || 0);\nlet retryAfter = null;\nconst headers = err.headers || (err.response && err.response.headers) || {};\nconst retryRaw = headers['retry-after'] ?? headers['Retry-After'];\nif (typeof retryRaw === 'string' && /^\\d+$/.test(retryRaw.trim())) retryAfter = parseInt(retryRaw.trim(), 10);\nlet context = {};\ntry { context = $('Validate Envelope').item.json; } catch (e) { context = {}; }\nconst requestId = raw.requestId || context.requestId || 'unknown';\nconst requestKey = raw.requestKey || context.requestKey || '';\nconst tool = raw.tool || context.tool || '';\nconst params = raw.params || context.params || {};\nconst retryCount = Number(raw.retryCount ?? context.retryCount ?? 0);\nconst maxRetryAttempts = Number(raw.maxRetryAttempts ?? context.maxRetryAttempts ?? 2);\nlet output;\nlet retryable = false;\nif (status === 429) {\n  retryable = retryAfter !== null && retryCount < maxRetryAttempts;\n  output = {\n    category: '成本受限', confidence: 1,\n    blockers: [{code: 'QUOTA_OR_RATE_LIMITED', message: retryAfter === null ? '请求受配额或频率限制；服务端未提供可用 Retry-After。' : '请求受配额或频率限制，尚未取得结果。'}],\n    recommended_next_action: {action: retryable ? 'wait_and_retry' : 'escalate_to_human', description: retryable ? '由受控调用层按服务端 Retry-After 退避，并使用同一 Idempotency-Key 重放；模型不自行重试。' : '等待信息缺失或已达到重试上限，转人工处理。', requires_human_confirmation: false},\n    evidence: [{source: 'tool_result', ref: 'agent_gateway:http', field: 'http_status', observation: retryAfter === null ? '429; no usable Retry-After' : '429; Retry-After=' + retryAfter}]\n  };\n} else if (status === 401) {\n  output = {category: '需补信息', confidence: 1, blockers: [{code: 'AUTH_REQUIRED', message: '登录或授权已失效，请从平台官方入口重新登录/授权。'}], recommended_next_action: {action: 'reauthenticate', description: '走平台官方登录；不在对话中索要或输出 Token、密码或 Cookie。', requires_human_confirmation: false}, evidence: [{source: 'tool_result', ref: 'agent_gateway:http', field: 'http_status', observation: '401'}]};\n} else if (status === 403) {\n  output = {category: '越权拒绝', confidence: 1, blockers: [{code: 'FORBIDDEN_OR_OWNERSHIP_FAILED', message: '当前身份无权执行该操作；请核查角色、数据归属或编辑开关。'}], recommended_next_action: {action: 'refuse', description: '停止该操作，不自动重试，不透露资源是否存在。', requires_human_confirmation: false}, evidence: [{source: 'tool_result', ref: 'agent_gateway:http', field: 'http_status', observation: '403'}]};\n} else {\n  output = {category: '需人确认', confidence: 0.8, blockers: [{code: 'UPSTREAM_CALL_FAILED', message: '平台工具调用失败，未取得可信结果。'}], recommended_next_action: {action: 'escalate_to_human', description: '由人工核查平台状态；不自动重发、不写入。', requires_human_confirmation: true}, evidence: [{source: 'tool_result', ref: 'agent_gateway:http', field: 'http_status', observation: String(status || 'unknown')}]};\n}\nreturn [{json: {retryable, retryAfterSeconds: retryAfter, retryCount, maxRetryAttempts, requestId, requestKey, tool, params, agentOutput: output}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Normalize Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000904",
+              "leftValue": "={{ $json.retryable }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "IF - Retryable 429",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.retryAfterSeconds }}",
+        "unit": "seconds"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Wait Retry-After",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const j = item.json;\n  return {json: {...j, retryCount: Number(j.retryCount || 0) + 1, retryable: false}};\n});"
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Bump Retry Count",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const j = item.json || {};\n  let out = j.agentOutput;\n  if (!out) {\n    out = {category: '需补信息', confidence: 1, blockers: [{code: j.errorCode || 'INVALID_REQUEST', message: j.safeMessage || '请求不合法，未调用平台。'}], recommended_next_action: {action: 'ask_for_information', description: '请按第 2 题受控工具 Schema 修正请求后重试；本次未发送或写入任何数据。', requires_human_confirmation: false}, evidence: [{source: 'user_input', ref: j.requestId || 'request', field: 'request', observation: '请求未通过工具白名单或参数校验。'}]};\n  }\n  return {json: {category: out.category, confidence: out.confidence, blockers: out.blockers, recommended_next_action: out.recommended_next_action, evidence: out.evidence}};\n});"
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Build Error Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Respond Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1080,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "SKELETON / 非生产\n\n• 仅暴露 screen_creators、plan_invite_batch、draft_negotiation。\n• Call Platform Gateway 的 .invalid 地址、OAuth/Header Auth 需接真实平台后替换；本文件不含凭据。\n• 429：按服务端 Retry-After Wait 后，用同一 Idempotency-Key 有上限重放。\n• drain_budget_exceeded 是行状态：只标“需重试”，由平台下一轮投递任务处理，n8n 不重发邀请。\n• 本工作流不发布、不自动激活。",
+        "height": 260,
+        "width": 500,
+        "color": 7
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "READ ME - Skeleton",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Envelope": {
+      "main": [
+        [
+          {
+            "node": "IF - Valid Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Valid Envelope": {
+      "main": [
+        [
+          {
+            "node": "Call Platform Gateway",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Platform Gateway": {
+      "main": [
+        [
+          {
+            "node": "Normalize Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalize Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Success": {
+      "main": [
+        [
+          {
+            "node": "Respond Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Error": {
+      "main": [
+        [
+          {
+            "node": "IF - Retryable 429",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Retryable 429": {
+      "main": [
+        [
+          {
+            "node": "Wait Retry-After",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Retry-After": {
+      "main": [
+        [
+          {
+            "node": "Bump Retry Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bump Retry Count": {
+      "main": [
+        [
+          {
+            "node": "Call Platform Gateway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {},
+  "tags": []
+}

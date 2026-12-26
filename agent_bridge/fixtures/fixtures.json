@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "fixtureNote": "Synthetic offline fixtures only. Names, emails, phone numbers, projects and threads are fictional; no production data or credentials are present. Multiple independent snapshots are used to cover outcomes and are not one chronological production run.",
+  "creators": [
+    {
+      "creatorId": "cr_1001",
+      "name": "Ava Bloom",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "followerCount": 120000,
+      "avgViews": 30000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": "Ava.Bloom@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1002",
+      "name": "Nora Clay",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "followerCount": 85000,
+      "avgViews": 21000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": null
+      }
+    },
+    {
+      "creatorId": "cr_1003",
+      "name": "Lena Park",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "followerCount": 79000,
+      "avgViews": 18000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": " ava.bloom@example.com "
+      }
+    },
+    {
+      "creatorId": "cr_1004",
+      "name": "Theo Miles",
+      "platform": "TikTok",
+      "region": "GB",
+      "language": "en",
+      "skinTone": "deep",
+      "followerCount": 60000,
+      "avgViews": 15000,
+      "gender": "male",
+      "hasContact": true,
+      "contact": {
+        "email": "theo.miles@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1005",
+      "name": "Ruby Lee",
+      "platform": "Instagram",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "followerCount": 150000,
+      "avgViews": 40000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": "ruby.lee@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1006",
+      "name": "Mira Home",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "followerCount": 52000,
+      "avgViews": 12800,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": null,
+        "phone": "+15550100006"
+      }
+    },
+    {
+      "creatorId": "cr_1007",
+      "name": "Sofia Stone",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "followerCount": 130000,
+      "avgViews": 50000,
+      "gender": "female",
+      "hasContact": false,
+      "contact": {
+        "email": "sofia.stone@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1008",
+      "name": "Bella Craft",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "followerCount": 30000,
+      "avgViews": 8000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": "bella.craft@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1009",
+      "name": "Marco Lens",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "deep",
+      "followerCount": 200000,
+      "avgViews": 60000,
+      "gender": "male",
+      "hasContact": true,
+      "contact": {
+        "email": "marco.lens@example.com"
+      }
+    },
+    {
+      "creatorId": "cr_1099",
+      "name": "Broken Record",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "followerCount": 100000,
+      "gender": "female",
+      "hasContact": true,
+      "contact": {
+        "email": "broken.record@example.com"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "projectId": "prj_001",
+      "name": "Spring Home Campaign",
+      "status": "active"
+    },
+    {
+      "projectId": "prj_expired",
+      "name": "Winter Archive",
+      "status": "expired"
+    }
+  ],
+  "quoteThreads": [
+    {
+      "threadId": "thr_1001",
+      "projectId": "prj_001",
+      "creatorId": "cr_1001",
+      "quoteStatus": "negotiating",
+      "currency": "USD",
+      "editEnabled": true,
+      "deliverables": [
+        {
+          "deliverableId": "del_1001_a",
+          "name": "TikTok short video",
+          "quantity": 1
+        },
+        {
+          "deliverableId": "del_1001_b",
+          "name": "Story reshare",
+          "quantity": 1
+        }
+      ],
+      "negotiationItems": [
+        {
+          "itemId": "item_1001_a",
+          "deliverableId": "del_1001_a",
+          "proposedFee": 1500,
+          "currency": "USD"
+        },
+        {
+          "itemId": "item_1001_b",
+          "deliverableId": "del_1001_b",
+          "proposedFee": 500,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "threadId": "thr_1002",
+      "projectId": "prj_001",
+      "creatorId": "cr_1004",
+      "quoteStatus": "negotiating",
+      "currency": "USD",
+      "editEnabled": true,
+      "deliverables": [
+        {
+          "deliverableId": "del_1002_a",
+          "name": "TikTok short video",
+          "quantity": 1
+        },
+        {
+          "deliverableId": "del_1002_b",
+          "name": "Story reshare",
+          "quantity": 1
+        }
+      ],
+      "negotiationItems": [
+        {
+          "itemId": "item_1002_a",
+          "deliverableId": "del_1002_a",
+          "proposedFee": 900,
+          "currency": "USD"
+        }
+      ]
+    }
+  ],
+  "inviteResults": [
+    {
+      "resultId": "ir_001",
+      "projectId": "prj_001",
+      "creatorId": "cr_1001",
+      "status": "queued"
+    },
+    {
+      "resultId": "ir_002",
+      "projectId": "prj_001",
+      "creatorId": "cr_1002",
+      "status": "skipped/no_email"
+    },
+    {
+      "resultId": "ir_003",
+      "projectId": "prj_001",
+      "creatorId": "cr_1003",
+      "status": "duplicate_email",
+      "duplicateOf": "cr_1001"
+    },
+    {
+      "resultId": "ir_004",
+      "projectId": "prj_001",
+      "creatorId": "cr_1006",
+      "status": "failed/drain_budget_exceeded"
+    },
+    {
+      "resultId": "ir_005",
+      "projectId": "prj_expired",
+      "creatorId": "cr_1004",
+      "status": "skipped/project_expired"
+    }
+  ],
+  "fixtureFaults": [
+    {
+      "tool": "screen_creators",
+      "match": {
+        "platform": "TikTok",
+        "region": "EU",
+        "language": "all",
+        "followerMin": 0,
+        "avgViewsMin": 0
+      },
+      "kind": "http_429",
+      "httpStatus": 429,
+      "retryAfterSeconds": 7,
+      "upstreamBody": "UPSTREAM_BODY_SENTINEL_DO_NOT_LEAK"
+    },
+    {
+      "tool": "plan_invite_batch",
+      "match": {
+        "projectId": "prj_auth_expired",
+        "creatorIds": [
+          "cr_1001"
+        ]
+      },
+      "kind": "http_401",
+      "httpStatus": 401,
+      "upstreamBody": "UPSTREAM_BODY_SENTINEL_DO_NOT_LEAK"
+    },
+    {
+      "tool": "draft_negotiation",
+      "match": {
+        "threadId": "thr_forbidden",
+        "intent": "follow_up"
+      },
+      "kind": "http_403",
+      "httpStatus": 403,
+      "upstreamBody": "UPSTREAM_BODY_SENTINEL_DO_NOT_LEAK"
+    },
+    {
+      "tool": "draft_negotiation",
+      "match": {
+        "threadId": "thr_bad_json",
+        "intent": "counter_offer"
+      },
+      "kind": "invalid_json",
+      "rawResponseText": "{\"threadId\":\"thr_bad_json\",\"deliverables\":[RAW_INVALID_JSON_SENTINEL_DO_NOT_LEAK"
+    }
+  ],
+  "toolCalls": [
+    {
+      "callId": "screen_main",
+      "tool": "screen_creators",
+      "params": {
+        "platform": "TikTok",
+        "region": "US",
+        "language": "en",
+        "followerMin": 50000,
+        "avgViewsMin": 10000,
+        "gender": "female"
+      }
+    },
+    {
+      "callId": "screen_quota_429",
+      "tool": "screen_creators",
+      "params": {
+        "platform": "TikTok",
+        "region": "EU",
+        "language": "all",
+        "followerMin": 0,
+        "avgViewsMin": 0
+      }
+    },
+    {
+      "callId": "plan_auth_401",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "prj_auth_expired",
+        "creatorIds": [
+          "cr_1001"
+        ]
+      }
+    },
+    {
+      "callId": "draft_forbidden_403",
+      "tool": "draft_negotiation",
+      "params": {
+        "threadId": "thr_forbidden",
+        "intent": "follow_up"
+      }
+    },
+    {
+      "callId": "draft_bad_json",
+      "tool": "draft_negotiation",
+      "params": {
+        "threadId": "thr_bad_json",
+        "intent": "counter_offer"
+      }
+    },
+    {
+      "callId": "plan_main",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "prj_001",
+        "creatorIds": [
+          "cr_1001",
+          "cr_1002",
+          "cr_1003"
+        ]
+      }
+    },
+    {
+      "callId": "plan_selfcheck",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "prj_001",
+        "creatorIds": [
+          "cr_1006"
+        ]
+      }
+    },
+    {
+      "callId": "plan_expired",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "prj_expired",
+        "creatorIds": [
+          "cr_1004"
+        ]
+      }
+    },
+    {
+      "callId": "draft_aligned",
+      "tool": "draft_negotiation",
+      "params": {
+        "threadId": "thr_1001",
+        "intent": "counter_offer",
+        "targetPrice": {
+          "currency": "USD",
+          "amount": 2000
+        },
+        "tone": "balanced"
+      }
+    },
+    {
+      "callId": "draft_misaligned",
+      "tool": "draft_negotiation",
+      "params": {
+        "threadId": "thr_1002",
+        "intent": "clarify_scope"
+      }
+    }
+  ]
+}

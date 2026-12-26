@@ -1,0 +1,87 @@
+{
+  "name": "Brand Creator Agent Bridge - Error Workflow (Skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000201",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $input.first().json || {};\nconst execution = src.execution || {};\nconst workflow = src.workflow || {};\nconst trigger = Array.isArray(src.workflowData?.nodes) ? 'workflow_nodes_present' : 'redacted';\nconst safe = {\n  event: 'brand_creator_agent_bridge_error',\n  executionId: execution.id || null,\n  workflowId: workflow.id || null,\n  workflowName: workflow.name || null,\n  nodeName: execution.lastNodeExecuted || null,\n  httpStatus: Number(execution.error?.httpCode || 0) || null,\n  safeCode: 'AGENT_BRIDGE_WORKFLOW_ERROR'\n};\nreturn [{json: safe}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000202",
+      "name": "Sanitize Incident",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "SKELETON: attach the platform on-call notification target here. Only safe fields may leave this workflow: executionId, workflowId, workflowName, nodeName, httpStatus, safeCode. Never include raw response bodies, headers, tokens, session data or emails.",
+        "height": 180,
+        "width": 420,
+        "color": 3
+      },
+      "id": "a1000000-0000-4000-8000-000000000203",
+      "name": "README - safe notification only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000204",
+      "name": "Notify On-call (placeholder)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Incident": {
+      "main": [
+        [
+          {
+            "node": "Notify On-call (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {},
+  "tags": []
+}
